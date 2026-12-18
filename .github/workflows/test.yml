@@ -10,4 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: node --test tests
+      # bare --test: Node 22 stopped expanding a directory argument, and the runner's
+      # Node version is not pinned here.
+      - run: node --test

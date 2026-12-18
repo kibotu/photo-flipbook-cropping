@@ -52,7 +52,7 @@ Then open http://127.0.0.1:5173. Any static file server works; keep `src/` next 
 49 tests, Node's built-in runner, no dependencies:
 
 ```bash
-npm test        # or: node --test tests
+npm test        # or: node --test
 ```
 
 They cover the parts where being wrong costs a ruined print: crop fractions round-tripping exactly, output dimensions, per-photo state surviving a re-drop, filename collisions on a case-insensitive filesystem, ZIP entry names that cannot escape the folder they extract into, and orientation parsing against real EXIF blocks. `.github/workflows/test.yml` runs them on every push and pull request.

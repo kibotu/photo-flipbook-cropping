@@ -4,6 +4,6 @@
   "private": true,
   "description": "Local-first photo cropper with an exact center-fold guide",
   "scripts": {
-    "test": "node --test tests"
+    "test": "node --test"
   }
 }
