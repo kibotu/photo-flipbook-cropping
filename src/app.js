@@ -830,6 +830,14 @@
   els.quality.addEventListener('input', readExportControls);
   els.suffix.addEventListener('input', readExportControls);
 
+  // The panel grows when a photo loads, which shrinks the stage on a phone. Cropper re-reads
+  // its container on a window resize only, so its box goes stale and ends up behind the panel.
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      if (state.cropper && !state.resizing) state.cropper.resize();
+    }).observe(els.stage);
+  }
+
   window.addEventListener('resize', () => {
     state.resizing = true;
     clearTimeout(resizeTimer);
