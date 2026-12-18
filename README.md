@@ -86,7 +86,7 @@ vendor/                        vendored cropping library, MIT
 
 ## What this tool is not
 
-No face or subject detection, no automatic composition, no cloud processing, no accounts, no analytics. Cropping to a ratio is solved; guessing what you wanted to keep is not, and a wrong guess wastes a print. If you want a square crop centred on a face, run a face detector instead — [square-me](https://github.com/kibotu/square-me) does exactly that from the command line.
+No face or subject detection, no automatic composition, no cloud processing, no accounts, no analytics. Cropping to a ratio is solved; guessing what you wanted to keep is not, and a wrong guess wastes a print. If you want a square crop centred on a face, run a face detector instead — [square-me](https://github.com/kibotu/square-me) does exactly that.
 
 ## License
 
