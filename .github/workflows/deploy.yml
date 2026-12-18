@@ -25,6 +25,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          cp -r src _site/
           cp -r vendor _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

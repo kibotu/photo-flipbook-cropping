@@ -1,0 +1,9 @@
+{
+  "name": "photo-flipbook-cropping",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Local-first photo cropper with an exact center-fold guide",
+  "scripts": {
+    "test": "node --test tests"
+  }
+}

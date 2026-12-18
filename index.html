@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0e">
-<title>Photobox Cropper — crop with a center guide</title>
-<meta name="description" content="Crop photos for a photobox frame with a precise 3 px red center guide. Runs entirely in your browser.">
+<title>Flipbook Cropper — crop photos around a center fold</title>
+<meta name="description" content="Crop photos for a flipbook or photo box with a precise 3 px red center guide. Runs entirely in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a0b0e'/><rect x='5' y='14' width='22' height='4' rx='2' fill='%23ff3b3b'/></svg>">
 <link rel="stylesheet" href="vendor/cropper.min.css">
 <style>
@@ -272,6 +272,38 @@
   .output strong { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
   .output small { font-size: 11px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
 
+  /* ---------- Export settings ---------- */
+  .exports { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .control { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .control.wide { grid-column: 1 / -1; }
+  .control > span { font-size: 11px; font-weight: 600; color: var(--muted-2); }
+  .control output { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sel {
+    min-width: 0; height: 34px; padding: 0 8px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .sel:hover { border-color: var(--line-strong); background: #20242d; }
+  .sel:focus-visible { outline: none; border-color: #7aa2ff; box-shadow: 0 0 0 2px rgba(122, 162, 255, .25); }
+  input.num[type="text"] { font-weight: 500; }
+
+  .warn {
+    margin: 0; padding: 9px 11px; border-radius: 12px;
+    border: 1px solid rgba(255, 59, 59, .35); background: var(--red-soft);
+    color: #ffb9b9; font-size: 12.5px; line-height: 1.35;
+  }
+
+  .undo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .undo-row .btn { width: 100%; }
+  .linkbtn {
+    justify-self: center; padding: 2px 6px; background: none; border: 0; cursor: pointer;
+    color: var(--muted-2); font: inherit; font-size: 12px; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .linkbtn:hover { color: var(--text); }
+  .panel-foot .btn svg { flex: none; }
+
   .panel-foot {
     flex: none; display: grid; gap: 8px;
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
@@ -389,7 +421,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
-    <span class="name">Photobox Cropper</span>
+    <span class="name">Flipbook Cropper</span>
   </div>
   <div class="file-meta" id="fileMeta" hidden>
     <span id="metaName"></span><span id="metaCount"></span>
@@ -410,14 +442,8 @@
   <aside class="panel" id="panel" hidden aria-label="Crop controls">
     <div class="panel-body">
       <section class="field">
-        <div class="field-head"><span>Aspect ratio</span><span class="hint" id="ratioHint">2:3</span></div>
-        <div class="chips" id="aspects" role="group" aria-label="Aspect ratio">
-          <button class="chip" type="button" data-ratio="0">Free</button>
-          <button class="chip" type="button" data-ratio="1">1:1</button>
-          <button class="chip" type="button" data-ratio="0.8">4:5</button>
-          <button class="chip is-active" type="button" data-ratio="0.6666666666666666">10×15</button>
-          <button class="chip" type="button" data-ratio="0.75">3:4</button>
-        </div>
+        <div class="field-head"><span>Aspect ratio</span><span class="hint" id="ratioHint">2:3 · 10 × 15 cm</span></div>
+        <div class="chips" id="aspects" role="group" aria-label="Aspect ratio"></div>
         <div class="custom-size" id="customSize">
           <span class="custom-label">Custom</span>
           <input class="num" type="number" id="customW" min="1" max="100000" step="any" inputmode="decimal" placeholder="Width" aria-label="Custom crop width" autocomplete="off">
@@ -465,6 +491,37 @@
         <span class="switch" aria-hidden="true"></span>
       </label>
 
+      <label class="toggle">
+        <span class="toggle-text">
+          <strong>Cut-off check</strong>
+          <small>Warns when detail is clipped at a crop edge</small>
+        </span>
+        <input type="checkbox" id="riskToggle">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
+      <section class="field">
+        <div class="field-head"><span>Export</span><span class="hint" id="exportHint"></span></div>
+        <div class="exports">
+          <label class="control">
+            <span>Format</span>
+            <select class="sel" id="format"></select>
+          </label>
+          <label class="control">
+            <span>Max size</span>
+            <select class="sel" id="maxSize"></select>
+          </label>
+          <label class="control wide">
+            <span>Quality <output id="qualityVal" for="quality"></output></span>
+            <input class="range" type="range" id="quality" min="80" max="100" step="1" value="94" aria-label="Export quality, 80 to 100 percent">
+          </label>
+          <label class="control wide">
+            <span>Name ends with</span>
+            <input class="num" type="text" id="suffix" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Filename suffix added to every exported photo">
+          </label>
+        </div>
+      </section>
+
       <div class="output">
         <span>Output</span>
         <span class="output-val">
@@ -472,22 +529,38 @@
           <small id="outPrint"></small>
         </span>
       </div>
+      <p class="warn" id="riskNote" role="status" aria-live="polite" hidden></p>
     </div>
 
     <div class="panel-foot">
+      <div class="undo-row">
+        <button class="btn ghost small" type="button" id="undo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Undo
+        </button>
+        <button class="btn ghost small" type="button" id="redo" disabled>
+          Redo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
       <button class="btn primary" type="button" id="download" disabled>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-        <span>Download JPG</span>
+        <span id="downloadLabel">Download</span>
+      </button>
+      <button class="btn ghost" type="button" id="downloadAll" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span id="zipLabel">Download all as ZIP</span>
       </button>
       <button class="btn ghost" type="button" id="next" hidden>Next photo</button>
+      <button class="linkbtn" type="button" id="skip" hidden>Skip this photo</button>
     </div>
   </aside>
 
   <section class="empty" id="empty">
     <label class="drop" for="file" id="drop" tabindex="0" role="button" aria-label="Choose photos to crop">
       <span class="drop-art" aria-hidden="true"></span>
-      <h1>Crop photos for your photobox</h1>
-      <p>Drop photos here, paste them, or browse. The red line marks the exact middle of every crop.</p>
+      <h1>Crop photos for your flipbook</h1>
+      <p>Drop photos here, paste them, or browse. The red line marks the exact middle of every crop, so you can line content up with the fold.</p>
       <span class="btn primary cta">Choose photos</span>
       <p class="fine">JPG · PNG · WebP — processed locally, never uploaded</p>
     </label>
@@ -503,392 +576,10 @@
 <input class="sr-only" type="file" id="file" accept="image/*,.heic,.heif" multiple>
 
 <script src="vendor/cropper.min.js"></script>
-<script>
-(() => {
-  'use strict';
-
-  const $ = (sel) => document.querySelector(sel);
-  const els = {
-    file: $('#file'), stage: $('#stage'), photo: $('#photo'), panel: $('#panel'),
-    empty: $('#empty'), drop: $('#drop'), meta: $('#fileMeta'), metaName: $('#metaName'),
-    metaCount: $('#metaCount'), newBtn: $('#newBtn'), aspects: $('#aspects'),
-    customSize: $('#customSize'), customW: $('#customW'), customH: $('#customH'),
-    ratioHint: $('#ratioHint'), zoom: $('#zoom'), zoomVal: $('#zoomVal'),
-    zoomIn: $('#zoomIn'), zoomOut: $('#zoomOut'), rotL: $('#rotL'), rotR: $('#rotR'),
-    flip: $('#flip'), reset: $('#reset'), guideToggle: $('#guideToggle'),
-    outSize: $('#outSize'), outPrint: $('#outPrint'), download: $('#download'),
-    next: $('#next'), toast: $('#toast'), hint: $('#stageHint')
-  };
-
-  if (!window.Cropper) {
-    els.drop.querySelector('p').textContent = 'The crop engine did not load. Make sure the vendor folder sits next to index.html.';
-    return;
-  }
-
-  const MAX_EDGE = 3500; // shortcut: caps output for iOS canvas limits; plenty for 10×15 cm at 300 dpi
-  const ZOOM_MIN = 0.05;
-  const ZOOM_MAX = 2;
-  const state = { queue: [], index: 0, url: null, name: 'photo', cropper: null, ratio: 2 / 3, mode: 'preset', custom: null, guide: null, busy: false, flipX: 1 };
-  let toastTimer = 0;
-  let hintTimer = 0;
-  let outRaf = 0;
-
-  /* ---------- Helpers ---------- */
-
-  function toast(msg) {
-    els.toast.textContent = msg;
-    els.toast.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('is-on'), 3200);
-  }
-
-  function saveBlob(blob, filename) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  }
-
-  /* ---------- Cropper ---------- */
-
-  function initCropper() {
-    state.cropper = new Cropper(els.photo, {
-      viewMode: 1,
-      dragMode: 'move',
-      aspectRatio: state.ratio,
-      autoCropArea: 1,
-      background: false,
-      guides: false,
-      center: false,
-      highlight: false,
-      cropBoxMovable: true,
-      cropBoxResizable: true,
-      toggleDragModeOnDblclick: false,
-      checkOrientation: true,
-      ready() {
-        state.guide = document.createElement('div');
-        state.guide.className = 'center-guide';
-        state.guide.setAttribute('aria-hidden', 'true');
-        state.cropper.cropBox.prepend(state.guide);
-        applyGuide();
-        syncZoom();
-        updateOutput();
-        els.download.disabled = false;
-      },
-      crop() { scheduleOutput(); },
-      zoom(e) { syncZoom(e.detail && e.detail.ratio); scheduleOutput(); }
-    });
-  }
-
-  function applyGuide() {
-    if (state.guide) state.guide.style.display = els.guideToggle.checked ? '' : 'none';
-  }
-
-  function syncZoom(ratio) {
-    if (!state.cropper) return;
-    if (ratio == null) {
-      const canvas = state.cropper.getCanvasData();
-      ratio = canvas.naturalWidth ? canvas.width / canvas.naturalWidth : 1;
-    }
-    els.zoom.value = String(ratio);
-    els.zoomVal.textContent = Math.round(ratio * 100) + '%';
-    const fill = Math.max(0, Math.min(1, (ratio - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)));
-    els.zoom.style.setProperty('--fill', (fill * 100).toFixed(1) + '%');
-  }
-
-  function zoomBy(factor) {
-    if (!state.cropper) return;
-    const canvas = state.cropper.getCanvasData();
-    const ratio = canvas.naturalWidth ? canvas.width / canvas.naturalWidth : 1;
-    state.cropper.zoomTo(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ratio * factor)));
-  }
-
-  function rotate(deg) {
-    if (state.cropper) state.cropper.rotate(deg);
-  }
-
-  function flip() {
-    if (!state.cropper) return;
-    state.flipX *= -1;
-    state.cropper.scaleX(state.flipX);
-  }
-
-  function resetAll() {
-    if (!state.cropper) return;
-    state.flipX = 1;
-    state.cropper.reset();
-    state.cropper.setAspectRatio(state.ratio);
-    syncZoom();
-  }
-
-  function setRatio(value, mode) {
-    state.ratio = value;
-    state.mode = mode || 'preset';
-    if (state.cropper) state.cropper.setAspectRatio(value);
-    Array.from(els.aspects.children).forEach((btn) => {
-      btn.classList.toggle('is-active', state.mode === 'preset' && Number(btn.dataset.ratio) === value);
-    });
-    els.customSize.classList.toggle('is-active', state.mode === 'custom');
-    els.ratioHint.textContent = state.mode === 'custom'
-      ? state.custom.w + ' : ' + state.custom.h
-      : value === 0 ? 'Any shape' : value === 1 ? 'Square' : value === 0.8 ? '4:5' : value === 0.75 ? '3:4' : '2:3 · 10 × 15 cm';
-    updateOutput();
-  }
-
-  function applyCustom() {
-    const w = Number(els.customW.value);
-    const h = Number(els.customH.value);
-    if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return;
-    state.custom = { w, h };
-    setRatio(w / h, 'custom');
-  }
-
-  /* ---------- Output size ---------- */
-
-  function getOutputSize() {
-    if (!state.cropper) return null;
-    // getData() already reports the crop in the photo's natural pixels.
-    const crop = state.cropper.getData(true);
-    let w = Math.round(crop.width);
-    let h = Math.round(crop.height);
-    if (w < 1 || h < 1) return null;
-    if (Math.max(w, h) > MAX_EDGE) {
-      const k = MAX_EDGE / Math.max(w, h);
-      w = Math.round(w * k);
-      h = Math.round(h * k);
-    }
-    return { w, h };
-  }
-
-  function updateOutput() {
-    const size = getOutputSize();
-    if (!size) {
-      els.outSize.textContent = '—';
-      els.outPrint.textContent = '';
-      return;
-    }
-    els.outSize.textContent = size.w + ' × ' + size.h + ' px';
-    els.outPrint.textContent = (size.w / 300 * 2.54).toFixed(1) + ' × ' + (size.h / 300 * 2.54).toFixed(1) + ' cm at 300 dpi';
-  }
-
-  function scheduleOutput() {
-    if (outRaf) return;
-    outRaf = requestAnimationFrame(() => {
-      outRaf = 0;
-      updateOutput();
-    });
-  }
-
-  /* ---------- Files ---------- */
-
-  function handleFiles(fileList) {
-    const files = Array.from(fileList || []).filter((f) =>
-      (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(f.name)
-    );
-    if (!files.length) {
-      toast('That does not look like an image.');
-      return;
-    }
-    state.queue = files;
-    state.index = 0;
-    loadCurrent();
-  }
-
-  function loadCurrent() {
-    const file = state.queue[state.index];
-    if (!file) return;
-    if (state.url) URL.revokeObjectURL(state.url);
-    state.url = URL.createObjectURL(file);
-    state.name = (file.name || 'photo').replace(/\.[^.]+$/, '').slice(0, 80) || 'photo';
-    state.flipX = 1;
-
-    els.meta.hidden = false;
-    els.metaName.textContent = file.name;
-    els.metaCount.textContent = state.queue.length > 1 ? ' · ' + (state.index + 1) + ' / ' + state.queue.length : '';
-    els.empty.hidden = true;
-    els.stage.hidden = false;
-    els.panel.hidden = false;
-    els.newBtn.hidden = false;
-    document.body.classList.add('has-photo');
-    els.hint.classList.remove('is-off');
-    clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => els.hint.classList.add('is-off'), 4500);
-    updateNext();
-
-    if (state.cropper) {
-      state.cropper.replace(state.url);
-      return;
-    }
-
-    els.photo.onload = () => {
-      els.photo.onload = null;
-      initCropper();
-    };
-    els.photo.onerror = () => {
-      els.photo.onload = null;
-      toast('Could not open that photo. If it is HEIC, save it as JPG first.');
-      if (!state.cropper) {
-        els.empty.hidden = false;
-        els.stage.hidden = true;
-        els.panel.hidden = true;
-        els.meta.hidden = true;
-        els.newBtn.hidden = true;
-        document.body.classList.remove('has-photo');
-      }
-    };
-    els.photo.src = state.url;
-  }
-
-  function updateNext() {
-    const total = state.queue.length;
-    if (total <= 1) {
-      els.next.hidden = true;
-      return;
-    }
-    els.next.hidden = false;
-    els.next.textContent = state.index < total - 1
-      ? 'Next photo · ' + (state.index + 2) + ' of ' + total
-      : 'Choose more photos';
-  }
-
-  function nextPhoto() {
-    if (state.index < state.queue.length - 1) {
-      state.index += 1;
-      loadCurrent();
-    } else {
-      els.file.click();
-    }
-  }
-
-  /* ---------- Download ---------- */
-
-  async function download() {
-    if (!state.cropper || state.busy) return;
-    const size = getOutputSize();
-    if (!size) {
-      toast('The crop is empty.');
-      return;
-    }
-    state.busy = true;
-    els.download.disabled = true;
-    const label = els.download.querySelector('span');
-    const previous = label.textContent;
-    label.textContent = 'Preparing…';
-    try {
-      const canvas = state.cropper.getCroppedCanvas({
-        width: size.w,
-        height: size.h,
-        imageSmoothingEnabled: true,
-        imageSmoothingQuality: 'high'
-      });
-      if (!canvas) throw new Error('empty canvas');
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode failed'))), 'image/jpeg', 0.94);
-      });
-      saveBlob(blob, state.name + '-photobox.jpg');
-      toast('Saved · ' + size.w + ' × ' + size.h + ' px');
-    } catch (err) {
-      toast('Export failed. Try a smaller crop or another photo.');
-    } finally {
-      state.busy = false;
-      els.download.disabled = false;
-      label.textContent = previous;
-    }
-  }
-
-  /* ---------- Events ---------- */
-
-  els.file.addEventListener('change', () => {
-    handleFiles(els.file.files);
-    els.file.value = '';
-  });
-
-  els.newBtn.addEventListener('click', () => els.file.click());
-  els.next.addEventListener('click', nextPhoto);
-  els.download.addEventListener('click', download);
-  els.stage.addEventListener('pointerdown', () => {
-    clearTimeout(hintTimer);
-    els.hint.classList.add('is-off');
-  });
-
-  els.drop.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      els.file.click();
-    }
-  });
-
-  els.aspects.addEventListener('click', (e) => {
-    const btn = e.target.closest('.chip');
-    if (btn) setRatio(Number(btn.dataset.ratio), 'preset');
-  });
-
-  els.customW.addEventListener('input', applyCustom);
-  els.customH.addEventListener('input', applyCustom);
-
-  els.zoom.addEventListener('input', () => {
-    if (state.cropper) state.cropper.zoomTo(Number(els.zoom.value));
-  });
-
-  els.zoomIn.addEventListener('click', () => zoomBy(1.2));
-  els.zoomOut.addEventListener('click', () => zoomBy(1 / 1.2));
-  els.rotL.addEventListener('click', () => rotate(-90));
-  els.rotR.addEventListener('click', () => rotate(90));
-  els.flip.addEventListener('click', flip);
-  els.reset.addEventListener('click', resetAll);
-  els.guideToggle.addEventListener('change', applyGuide);
-
-  let dragDepth = 0;
-  window.addEventListener('dragenter', (e) => {
-    if (!Array.from(e.dataTransfer ? e.dataTransfer.types : []).includes('Files')) return;
-    e.preventDefault();
-    dragDepth += 1;
-    document.body.classList.add('is-dragging');
-  });
-  window.addEventListener('dragover', (e) => {
-    if (e.dataTransfer) e.preventDefault();
-  });
-  window.addEventListener('dragleave', () => {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (!dragDepth) document.body.classList.remove('is-dragging');
-  });
-  window.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dragDepth = 0;
-    document.body.classList.remove('is-dragging');
-    if (e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
-  });
-
-  window.addEventListener('paste', (e) => {
-    const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
-    if (files.length) {
-      e.preventDefault();
-      handleFiles(files);
-    }
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (!state.cropper || e.defaultPrevented) return;
-    const target = e.target;
-    if (target && target.closest && target.closest('input, textarea, select, button')) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const key = e.key.toLowerCase();
-    if (key === 'r') rotate(e.shiftKey ? -90 : 90);
-    else if (key === 'f') flip();
-    else if (key === '0') resetAll();
-    else if (key === 'g') {
-      els.guideToggle.checked = !els.guideToggle.checked;
-      applyGuide();
-    } else if (key === 'enter') {
-      e.preventDefault();
-      download();
-    } else if (key === '+' || key === '=') zoomBy(1.15);
-    else if (key === '-' || key === '_') zoomBy(1 / 1.15);
-  });
-})();
-</script>
+<script src="src/crop.js"></script>
+<script src="src/image.js"></script>
+<script src="src/export.js"></script>
+<script src="src/zip.js"></script>
+<script src="src/app.js"></script>
 </body>
 </html>
