@@ -355,6 +355,17 @@
     pointer-events: none; z-index: 2;
   }
 
+  /* ---------- Credits ---------- */
+  .credits {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 6px 14px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted-2);
+  }
+  .credits a { color: var(--muted-2); text-decoration: none; text-underline-offset: 2px; }
+  .credits a:hover, .credits a:focus-visible { color: var(--text); text-decoration: underline; }
+  .credits .charm { margin-left: auto; font-style: italic; }
+
   /* ---------- Drag overlay / toast ---------- */
   .drop-overlay {
     position: fixed; inset: 0; z-index: 90;
@@ -409,6 +420,9 @@
     .drop p { font-size: 13.5px; }
     .panel-body { padding: 12px; gap: 12px; }
     .panel-foot { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    /* A wrapped credits line would steal 30 px from the crop on a phone. */
+    .credits { padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); gap: 6px 10px; }
+    .credits .charm { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -566,6 +580,15 @@
     </label>
   </section>
 </main>
+
+<!-- Keep the version in step with package.json. -->
+<footer class="credits">
+  <span class="brand-name">Flipbook Cropper</span>
+  <span>v1.1.0</span>
+  <a href="https://github.com/kibotu/photo-flipbook-cropping" target="_blank" rel="noopener">Source</a>
+  <a href="https://www.buymeacoffee.com/kibotu" target="_blank" rel="noopener">Buy me a coffee</a>
+  <span class="charm">Made with love, and rather too much coffee.</span>
+</footer>
 
 <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
   <div class="drop-overlay-card">Drop to load</div>
