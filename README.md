@@ -7,7 +7,7 @@ A tiny browser tool for cropping photos to fit a photobox / flipbook frame. You 
 ## Features
 
 - **Red center guide** — 3 px tall, always at the vertical middle of the crop. Shown on screen only; never saved into the exported photo. Toggle with the switch or `G`.
-- **Aspect presets** — Free, 1:1, 4:5, 10×15 (2:3, default), 3:4.
+- **Aspect presets and custom sizes** — Free, 1:1, 4:5, 10×15 (2:3, default), 3:4, or type any width × height into **Custom** (e.g. `1163 × 945`) and the crop box locks to that ratio automatically. The chosen ratio sticks across reset and across the next photo in a batch.
 - **Zoom & transform** — slider, zoom buttons, scroll / pinch, rotate ±90°, flip, reset.
 - **Live output size** — crop dimensions in pixels plus the matching print size at 300 dpi.
 - **Predictable export** — JPEG at 94% quality, long edge capped at 3500 px, saved as `<original-name>-photobox.jpg`.
@@ -20,7 +20,7 @@ A tiny browser tool for cropping photos to fit a photobox / flipbook frame. You 
 
 1. Open the [live site](https://kibotu.github.io/photo-flipbook-cropping/) or serve it locally (see below).
 2. Drop photos onto the page, paste one, or press **Choose photos**.
-3. Pick an aspect ratio. The default, **10×15**, is 2:3.
+3. Pick an aspect ratio, or enter your frame's opening under **Custom** — any unit works, only the ratio matters. The default, **10×15**, is 2:3.
 4. Drag the photo to position it, scroll or pinch to zoom. Put whatever belongs on the flipbook's fold along the red line — it always marks the exact vertical center of the crop.
 5. Press **Download JPG** (or `Enter`). The file lands as `<original-name>-photobox.jpg`.
 
