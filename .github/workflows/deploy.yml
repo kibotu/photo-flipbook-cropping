@@ -21,12 +21,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags are needed to read the release version
+
       - name: Stage site
         run: |
+          VERSION=$(git tag --points-at HEAD --sort=-v:refname | head -1)
+          VERSION=${VERSION:-$(git tag --sort=-v:refname --merged HEAD | head -1)}
+          VERSION=${VERSION#v}
+          echo "Deployed version: ${VERSION:-dev}" >> "$GITHUB_STEP_SUMMARY"
+
           mkdir -p _site
           cp index.html _site/
           cp -r src _site/
           cp -r vendor _site/
+          if [ -n "$VERSION" ]; then
+            sed -i "s|<span id=\"app-version\">[^<]*</span>|<span id=\"app-version\">$VERSION</span>|" _site/index.html
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
