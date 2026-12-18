@@ -1,8 +1,15 @@
 # Flipbook Cropper
 
+[![Tests](https://github.com/kibotu/photo-flipbook-cropping/actions/workflows/test.yml/badge.svg)](https://github.com/kibotu/photo-flipbook-cropping/actions/workflows/test.yml)
+[![Deploy](https://github.com/kibotu/photo-flipbook-cropping/actions/workflows/deploy.yml/badge.svg)](https://github.com/kibotu/photo-flipbook-cropping/actions/workflows/deploy.yml)
+
 Crop photos for a flip-book style photo box — the kind where each page folds down the middle. You drop photos in, frame them around a red guide that marks the exact centre of every crop, and download the result. No install, no account, no upload: the photos never leave your machine.
 
 **Live:** https://kibotu.github.io/photo-flipbook-cropping/
+
+On a phone the crop fills the top and the controls drop into a panel below:
+
+<img src="docs/mobile.png" alt="The phone layout: the crop with the red fold guide across its middle, then aspect ratio chips, custom width and height, zoom, rotate, flip, reset, the guide and cut-off switches, undo and redo, and a Download button." width="300">
 
 ## Use it
 
@@ -67,6 +74,7 @@ src/image.js                   EXIF orientation, dimensions, cut-off detection
 src/export.js                  export options and filenames
 src/zip.js                     store-only ZIP writer
 tests/*.test.js                node --test
+docs/mobile.png                the phone layout shown at the top
 vendor/                        vendored cropping library, MIT
 ```
 
@@ -84,4 +92,6 @@ No face or subject detection, no automatic composition, no cloud processing, no 
 
 Apache License 2.0 — see [LICENSE](LICENSE). The vendored cropping library in `vendor/` stays under its own MIT license, and its files keep their original headers.
 
-If this saved you a few hours of nudging crops around in an image editor, [buy me a coffee](https://www.buymeacoffee.com/) is appreciated. ☕
+If this saved you a few hours of nudging crops around in an image editor, consider buying me a coffee. ☕
+
+<a href="https://www.buymeacoffee.com/kibotu" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="45" width="160"></a>
