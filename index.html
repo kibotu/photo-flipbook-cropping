@@ -83,7 +83,8 @@
     background: radial-gradient(70% 65% at 50% 42%, #15181f 0%, #0c0e12 70%);
     box-shadow: inset 0 0 80px rgba(0,0,0,.45);
   }
-  .stage > img { display: block; max-width: 100%; }
+  /* Inset so the crop handles never get clipped by the stage edges. */
+  .stage-canvas { position: absolute; inset: 10px; }
 
   .empty {
     grid-column: 1 / -1; grid-row: 1 / -1;
@@ -383,7 +384,7 @@
 
 <main class="app">
   <section class="stage" id="stage" aria-label="Crop area" hidden>
-    <img id="photo" alt="Photo to crop">
+    <div class="stage-canvas" id="stageCanvas"><img id="photo" alt="Photo to crop"></div>
     <div class="stage-hint" id="stageHint" aria-hidden="true"><b>Drag</b> to position · <b>scroll / pinch</b> to zoom</div>
   </section>
 
@@ -490,7 +491,7 @@
     zoomIn: $('#zoomIn'), zoomOut: $('#zoomOut'), rotL: $('#rotL'), rotR: $('#rotR'),
     flip: $('#flip'), reset: $('#reset'), guideToggle: $('#guideToggle'),
     outSize: $('#outSize'), outPrint: $('#outPrint'), download: $('#download'),
-    next: $('#next'), toast: $('#toast')
+    next: $('#next'), toast: $('#toast'), hint: $('#stageHint')
   };
 
   if (!window.Cropper) {
@@ -503,6 +504,7 @@
   const ZOOM_MAX = 2;
   const state = { queue: [], index: 0, url: null, name: 'photo', cropper: null, ratio: 2 / 3, guide: null, busy: false, flipX: 1 };
   let toastTimer = 0;
+  let hintTimer = 0;
   let outRaf = 0;
 
   /* ---------- Helpers ---------- */
@@ -672,6 +674,10 @@
     els.stage.hidden = false;
     els.panel.hidden = false;
     els.newBtn.hidden = false;
+    document.body.classList.add('has-photo');
+    els.hint.classList.remove('is-off');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => els.hint.classList.add('is-off'), 4500);
     updateNext();
 
     if (state.cropper) {
@@ -692,6 +698,7 @@
         els.panel.hidden = true;
         els.meta.hidden = true;
         els.newBtn.hidden = true;
+        document.body.classList.remove('has-photo');
       }
     };
     els.photo.src = state.url;
@@ -764,6 +771,10 @@
   els.newBtn.addEventListener('click', () => els.file.click());
   els.next.addEventListener('click', nextPhoto);
   els.download.addEventListener('click', download);
+  els.stage.addEventListener('pointerdown', () => {
+    clearTimeout(hintTimer);
+    els.hint.classList.add('is-off');
+  });
 
   els.drop.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
