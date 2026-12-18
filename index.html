@@ -180,6 +180,24 @@
     background: var(--red-soft); border-color: rgba(255, 59, 59, .55); color: #ffb9b9;
   }
 
+  .custom-size { display: flex; align-items: center; gap: 7px; }
+  .custom-label { flex: none; width: 46px; font-size: 11px; font-weight: 600; color: var(--muted-2); }
+  .custom-size .x { flex: none; color: var(--muted-2); font-size: 12px; }
+  .num {
+    flex: 1; min-width: 0; height: 34px; padding: 0 9px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+    appearance: textfield; -moz-appearance: textfield;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .num::-webkit-inner-spin-button, .num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .num::placeholder { color: var(--muted-2); font-weight: 500; }
+  .num:hover { border-color: var(--line-strong); }
+  .num:focus-visible { outline: none; border-color: #7aa2ff; box-shadow: 0 0 0 2px rgba(122, 162, 255, .25); }
+  .num:invalid { border-color: rgba(255, 59, 59, .6); }
+  .custom-size.is-active .num { background: var(--red-soft); border-color: rgba(255, 59, 59, .55); color: #ffb9b9; }
+  .custom-size.is-active .custom-label { color: #ffb9b9; }
+
   .slider-row { display: flex; align-items: center; gap: 10px; }
   .icon-btn {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center;
@@ -399,6 +417,12 @@
           <button class="chip is-active" type="button" data-ratio="0.6666666666666666">10×15</button>
           <button class="chip" type="button" data-ratio="0.75">3:4</button>
         </div>
+        <div class="custom-size" id="customSize">
+          <span class="custom-label">Custom</span>
+          <input class="num" type="number" id="customW" min="1" max="100000" step="any" inputmode="decimal" placeholder="Width" aria-label="Custom crop width" autocomplete="off">
+          <span class="x" aria-hidden="true">×</span>
+          <input class="num" type="number" id="customH" min="1" max="100000" step="any" inputmode="decimal" placeholder="Height" aria-label="Custom crop height" autocomplete="off">
+        </div>
       </section>
 
       <section class="field">
@@ -487,6 +511,7 @@
     file: $('#file'), stage: $('#stage'), photo: $('#photo'), panel: $('#panel'),
     empty: $('#empty'), drop: $('#drop'), meta: $('#fileMeta'), metaName: $('#metaName'),
     metaCount: $('#metaCount'), newBtn: $('#newBtn'), aspects: $('#aspects'),
+    customSize: $('#customSize'), customW: $('#customW'), customH: $('#customH'),
     ratioHint: $('#ratioHint'), zoom: $('#zoom'), zoomVal: $('#zoomVal'),
     zoomIn: $('#zoomIn'), zoomOut: $('#zoomOut'), rotL: $('#rotL'), rotR: $('#rotR'),
     flip: $('#flip'), reset: $('#reset'), guideToggle: $('#guideToggle'),
@@ -502,7 +527,7 @@
   const MAX_EDGE = 3500; // shortcut: caps output for iOS canvas limits; plenty for 10×15 cm at 300 dpi
   const ZOOM_MIN = 0.05;
   const ZOOM_MAX = 2;
-  const state = { queue: [], index: 0, url: null, name: 'photo', cropper: null, ratio: 2 / 3, guide: null, busy: false, flipX: 1 };
+  const state = { queue: [], index: 0, url: null, name: 'photo', cropper: null, ratio: 2 / 3, mode: 'preset', custom: null, guide: null, busy: false, flipX: 1 };
   let toastTimer = 0;
   let hintTimer = 0;
   let outRaf = 0;
@@ -598,14 +623,26 @@
     syncZoom();
   }
 
-  function setRatio(value) {
+  function setRatio(value, mode) {
     state.ratio = value;
+    state.mode = mode || 'preset';
     if (state.cropper) state.cropper.setAspectRatio(value);
     Array.from(els.aspects.children).forEach((btn) => {
-      btn.classList.toggle('is-active', Number(btn.dataset.ratio) === value);
+      btn.classList.toggle('is-active', state.mode === 'preset' && Number(btn.dataset.ratio) === value);
     });
-    els.ratioHint.textContent = value === 0 ? 'Any shape' : value === 1 ? 'Square' : value === 0.8 ? '4:5' : value === 0.75 ? '3:4' : '2:3 · 10 × 15 cm';
+    els.customSize.classList.toggle('is-active', state.mode === 'custom');
+    els.ratioHint.textContent = state.mode === 'custom'
+      ? state.custom.w + ' : ' + state.custom.h
+      : value === 0 ? 'Any shape' : value === 1 ? 'Square' : value === 0.8 ? '4:5' : value === 0.75 ? '3:4' : '2:3 · 10 × 15 cm';
     updateOutput();
+  }
+
+  function applyCustom() {
+    const w = Number(els.customW.value);
+    const h = Number(els.customH.value);
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return;
+    state.custom = { w, h };
+    setRatio(w / h, 'custom');
   }
 
   /* ---------- Output size ---------- */
@@ -785,8 +822,11 @@
 
   els.aspects.addEventListener('click', (e) => {
     const btn = e.target.closest('.chip');
-    if (btn) setRatio(Number(btn.dataset.ratio));
+    if (btn) setRatio(Number(btn.dataset.ratio), 'preset');
   });
+
+  els.customW.addEventListener('input', applyCustom);
+  els.customH.addEventListener('input', applyCustom);
 
   els.zoom.addEventListener('input', () => {
     if (state.cropper) state.cropper.zoomTo(Number(els.zoom.value));
