@@ -72,6 +72,7 @@ index.html                     markup, CSS and app logic (vanilla JS)
 vendor/cropper.min.js          Cropper.js 1.6.2
 vendor/cropper.min.css         Cropper.js 1.6.2 styles
 .github/workflows/deploy.yml   GitHub Pages deploy on push to main
+LICENSE                        Apache License 2.0
 ```
 
 That's the whole app. No package manager, no bundler, no framework.
@@ -79,3 +80,13 @@ That's the whole app. No package manager, no bundler, no framework.
 ## Credits
 
 - [Cropper.js](https://fengyuanchen.github.io/cropperjs) v1.6.2 by Chen Fengyuan, MIT licensed. The vendored files keep their original license headers.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). The vendored Cropper.js files stay under their own MIT license.
+
+## Support
+
+If Photobox Cropper saved you a few hours of nudging crops around in an image editor (or a few megabytes of bloat), consider buying me a coffee. ☕
+
+<a href="https://www.buymeacoffee.com/" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="45" width="160"></a>
